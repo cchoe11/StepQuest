@@ -1,0 +1,41 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Leaderboard • StepUp</title>
+  <style>
+    body{font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;margin:20px}
+    .tabs button{margin-right:8px}
+    table{border-collapse:collapse;width:100%;max-width:720px}
+    th,td{border:1px solid #eee;padding:10px;text-align:left}
+    tr:nth-child(even){background:#fafafa}
+  </style>
+</head>
+<body>
+  <h2>Leaderboard</h2>
+  <div class="tabs">
+    <button onclick="load('day')">Daily</button>
+    <button onclick="load('month')">Monthly</button>
+    <button onclick="load('all')">All-time</button>
+  </div>
+  <table>
+    <thead><tr><th>#</th><th>User</th><th>Steps</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+<script>
+async function load(tf){
+  const res = await fetch(`/api/leaderboard?timeframe=${tf}`);
+  const data = await res.json();
+  const rows = document.getElementById('rows');
+  rows.innerHTML = '';
+  data.forEach(item=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${item.rank}</td><td><img src="${item.avatar_url}" width="24" style="border-radius:50%;vertical-align:middle;margin-right:8px"/>${item.username}</td><td>${(item.steps||0).toLocaleString()}</td>`;
+    rows.appendChild(tr);
+  });
+}
+load('day');
+</script>
+</body>
+</html>

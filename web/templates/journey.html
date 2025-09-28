@@ -1,0 +1,31 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Journey • StepUp</title>
+  <style>
+    body{font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;margin:20px}
+    .wrap{max-width:800px;margin:auto}
+    .bar{height:28px;background:#eee;border-radius:999px;overflow:hidden}
+    .fill{height:100%;background:#22c55e;width:0}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h2>Group Journey</h2>
+  <div id="label">Loading…</div>
+  <div class="bar"><div id="fill" class="fill"></div></div>
+</div>
+<script>
+(async function(){
+  const res = await fetch('/api/journeys');
+  const list = await res.json();
+  const j = list[0];
+  if(!j) return;
+  document.getElementById('label').textContent = `${j.start_city} → ${j.end_city} · ${j.group_progress_miles.toFixed(1)} / ${j.total_distance_miles.toFixed(0)} miles`;
+  document.getElementById('fill').style.width = `${j.progress_pct.toFixed(1)}%`;
+})();
+</script>
+</body>
+</html>

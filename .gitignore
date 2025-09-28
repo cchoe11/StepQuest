@@ -1,0 +1,11 @@
+# Python
+backend/.venv/
+backend/__pycache__/
+backend/*.pyc
+backend/data/*.db*
+
+# Node / RN
+native/node_modules/
+native/ios/Pods/
+*.log
+.DS_Store

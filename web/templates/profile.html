@@ -1,0 +1,50 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Profile • StepUp</title>
+  <style>
+    body{font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;margin:20px}
+    .card{max-width:640px;margin:auto;padding:20px;border:1px solid #eee;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+    .row{display:flex;gap:16px;align-items:center}
+    .muted{color:#666}
+    .badges span{display:inline-block;margin:4px 6px;padding:6px 10px;border-radius:999px;background:#f3f4f6}
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="row">
+    <img id="avatar" src="" width="64" height="64" style="border-radius:50%"/>
+    <div>
+      <h2 id="username">@user</h2>
+      <div class="muted">Lifetime Steps: <span id="life"></span></div>
+      <div class="muted">Last sync: <span id="lastSync">—</span></div>
+    </div>
+  </div>
+  <hr/>
+  <h3>Current Journey</h3>
+  <div id="journey"></div>
+  <div class="badges" id="badges"></div>
+</div>
+<script src="/static/utils.js"></script>
+<script>
+(async function(){
+  const token = localStorage.getItem('token');
+  if(!token){ document.getElementById('username').textContent = 'Not logged in'; return; }
+  const res = await fetch('/api/user/profile', { headers: { 'Authorization': 'Bearer '+token }});
+  const data = await res.json();
+  if(data.avatar_url) document.getElementById('avatar').src = data.avatar_url;
+  document.getElementById('username').textContent = data.username || 'user';
+  document.getElementById('life').textContent = (data.total_steps_life||0).toLocaleString();
+  document.getElementById('lastSync').textContent = new Date().toLocaleString();
+  if(data.current_journey){
+    const j = data.current_journey;
+    document.getElementById('journey').innerHTML = `${j.start_city} → ${j.end_city} · ${j.progress_pct.toFixed(1)}%`;
+  }
+  const b = document.getElementById('badges');
+  (data.badges||[]).forEach(x=>{ const s=document.createElement('span'); s.textContent=x; b.appendChild(s); });
+})();
+</script>
+</body>
+</html>
